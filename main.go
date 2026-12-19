@@ -26,6 +26,7 @@ type WeatherData struct {
 	Humidity    int
 	Condition   string
 	Description string
+	WeatherId   int
 }
 
 type weatherApiResponse struct {
@@ -36,6 +37,7 @@ type weatherApiResponse struct {
 		Humidity  int
 	}
 	Weather []struct {
+		Id          int
 		Main        string
 		Description string
 	}
@@ -61,12 +63,48 @@ func main() {
 
 	fmt.Printf("\n--- Current Weather ---\n")
 	fmt.Printf("City:       %s\n", weather.City)
-	fmt.Printf("Condition:  %s (%s)\n", weather.Condition, weather.Description)
+	fmt.Printf("Condition:  %s %s (%s)\n", GetIconFromId(weather.WeatherId), weather.Condition, weather.Description)
 	fmt.Printf("Temprature: %.1f°F\n", weather.Temprature)
 	fmt.Printf("Feels Like: %.1f°F\n", weather.FeelsLike)
 	fmt.Printf("Humidity:   %.d%%\n", weather.Humidity)
 	fmt.Printf("-------------------------\n")
 
+}
+
+func GetIconFromId(id int) string {
+	switch {
+	case 200 <= id && id < 300:
+		// Thunder storm
+		return "⛈️"
+	case 300 <= id && id < 400:
+		// Drizzle
+		return "🌧️"
+	case 500 <= id && id < 600:
+		// Rain
+		return "🌧️"
+	case 600 <= id && id < 700:
+		// Snow
+		return "🌨️"
+	case 700 <= id && id < 800:
+		// Atmosphere
+		return "🌫️"
+	case id == 800:
+		// Clear
+		return "☀️"
+	case id == 801:
+		// Few Clouds
+		return "🌤️"
+	case id == 802:
+		// Scattered Clouds
+		return "⛅"
+	case id == 803:
+		// Broken Clouds
+		return "🌥️"
+	case id == 804:
+		// Overcast Clouds
+		return "☁️"
+	}
+	return "?"
 }
 
 func GetLocation(city string, apiKey string) Location {
@@ -150,10 +188,12 @@ func GetWeather(lat, lon float64, apiKey string) WeatherData {
 		Humidity:    apiResp.Main.Humidity,
 		Condition:   "",
 		Description: "",
+		WeatherId:   0,
 	}
 	if len(apiResp.Weather) > 0 {
 		data.Condition = apiResp.Weather[0].Main
 		data.Description = apiResp.Weather[0].Description
+		data.WeatherId = apiResp.Weather[0].Id
 	}
 	return data
 }
